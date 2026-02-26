@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VibeGrid | Stealth Music Network</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="scanlines"></div>
+    <div class="glow-bg"></div>
+
+    <!-- ===== LOGIN SECTION ===== -->
+    <section id="login-page" class="view active">
+        <div class="neon-container">
+            <div class="vibe-logo">VIBE<span>GRID</span></div>
+            <p class="tagline">Enter the Grid to Manage Your Sound</p>
+
+            <div id="welcome-back" class="neo-banner hidden"></div>
+
+            <div class="neo-form">
+                <div class="input-wrap">
+                    <label>Identity Handle</label>
+                    <input type="text" id="user-name" class="neo-input" placeholder="e.g. CyberVibe"
+                        oninput="detectUser()">
+                </div>
+                <div class="input-wrap" id="playlist-wrap">
+                    <label>Grid Designation (Playlist Name)</label>
+                    <input type="text" id="playlist-name" class="neo-input" placeholder="e.g. Night Shift">
+                </div>
+
+                <div class="privacy-selector">
+                    <button id="priv-private" class="neo-toggle active" onclick="setPrivacy('private')">KEEP
+                        PRIVATE</button>
+                    <button id="priv-public" class="neo-toggle" onclick="setPrivacy('public')">PUBLIC DOMAIN</button>
+                </div>
+
+                <div id="login-error" class="error-msg hidden">IDENTITY REQUIRED</div>
+                <button class="btn-neon" onclick="handleLogin()">INITIATE CONNECTION</button>
+            </div>
+
+            <div class="explore-cta">
+                <div class="divider"><span>OR BROWSE PUBLIC DOMAIN</span></div>
+                <button class="btn-outline" onclick="showExplore()">EXPLORE PUBLIC DOMAIN</button>
+            </div>
+
+            <!-- Dashboard Mini Explore (Desktop Only) -->
+            <div class="dashboard-mini-explore">
+                <div class="mini-header">ACTIVE PUBLIC DOMAIN GRIDS</div>
+                <div id="mini-grid-list" class="mini-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== MAIN DASHBOARD ===== -->
+    <section id="dashboard" class="view">
+        <aside class="side-bar">
+            <div class="side-logo">VG</div>
+            <div class="profile-block">
+                <div class="avatar" id="nav-avatar">C</div>
+                <div class="profile-meta">
+                    <div id="nav-name" class="name">CyberVibe</div>
+                    <div id="nav-playlist" class="playlist-label">Night Shift</div>
+                </div>
+            </div>
+
+            <nav class="main-nav">
+                <button class="nav-link active" onclick="showTab('my-grid')">MY GRID</button>
+                <button class="nav-link" onclick="showTab('global-feed')">PUBLIC DOMAIN</button>
+                <button class="nav-link" onclick="showTab('vibe-loader')">LOAD VIBE</button>
+            </nav>
+
+            <div class="privacy-status" onclick="toggleDashboardPrivacy()">
+                <span id="stat-icon">🔒</span>
+                <span id="stat-label">PUBLIC DOMAIN: OFF</span>
+            </div>
+
+            <button class="btn-disconnect" onclick="logout()">TERMINATE SESSION</button>
+        </aside>
+
+        <main class="grid-content">
+            <!-- MY GRID SECTION -->
+            <div id="my-grid" class="tab-content active">
+                <div class="top-bar">
+                    <h2 id="current-designation">Night Shift</h2>
+                    <span id="track-count" class="badge">0 VIBES</span>
+                </div>
+                <div id="grid-list" class="grid-container">
+                    <div class="empty-notif">
+                        <div class="empty-icon">⚡</div>
+                        <p>GRID EMPTY. LOAD VIBES TO COMMENCE.</p>
+                        <button class="btn-neon small" onclick="showTab('vibe-loader')">GO TO LOADER</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GLOBAL FEED SECTION -->
+            <div id="global-feed" class="tab-content">
+                <div class="top-bar">
+                    <h2>PUBLIC DOMAIN</h2>
+                    <p>BROADCASTING TO THE GRID</p>
+                </div>
+                <div id="global-grid" class="discovery-list"></div>
+            </div>
+
+            <!-- VIBE LOADER SECTION -->
+            <div id="vibe-loader" class="tab-content">
+                <div class="top-bar">
+                    <h2>VIBE LOADER</h2>
+                </div>
+                <div class="loader-box">
+                    <div class="input-wrap">
+                        <label>VIBE TITLE</label>
+                        <input type="text" id="vibe-title" class="neo-input" placeholder="Track Name">
+                    </div>
+                    <div class="input-wrap">
+                        <label>SOURCE (Artist)</label>
+                        <input type="text" id="vibe-artist" class="neo-input" placeholder="Producer / Artist">
+                    </div>
+
+                    <div class="file-inputs">
+                        <div class="file-wrap">
+                            <label>AUDIO FILE</label>
+                            <label class="drop-zone" for="audio-file">
+                                <span id="audio-status">SELECT FREQUENCY</span>
+                                <input type="file" id="audio-file" accept="audio/*" onchange="previewAudio(this)">
+                            </label>
+                        </div>
+                        <div class="file-wrap">
+                            <label>COVER ART (OPTIONAL)</label>
+                            <label class="drop-zone" for="thumb-file">
+                                <span id="thumb-status">SELECT VISUAL</span>
+                                <input type="file" id="thumb-file" accept="image/*" onchange="previewThumb(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="thumb-preview-wrap" class="preview-wrap hidden">
+                        <img id="thumb-preview-img" alt="Preview">
+                    </div>
+
+                    <div class="input-wrap">
+                        <label>VISIBILITY STATUS</label>
+                        <div class="privacy-selector">
+                            <button id="track-priv-private" class="neo-toggle"
+                                onclick="setTrackPrivacy('private')">PRIVATE</button>
+                            <button id="track-priv-public" class="neo-toggle active"
+                                onclick="setTrackPrivacy('public')">PUBLIC DOMAIN</button>
+                        </div>
+                    </div>
+
+                    <div id="loader-error" class="error-msg hidden">DATA INCOMPLETE</div>
+                    <button class="btn-neon" id="btn-load-vibe" onclick="uploadVibe()">INJECT INTO GRID</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- PLAYER CORE -->
+        <div class="player-core glass-blur">
+            <div class="vibe-meta">
+                <img id="p-thumb" src="" alt="" class="p-thumb">
+                <div class="p-info">
+                    <div id="p-title" class="p-title">IDLE</div>
+                    <div id="p-artist" class="p-artist">SYSTEM STBY</div>
+                </div>
+            </div>
+
+            <div class="p-controls">
+                <button class="p-btn" onclick="vibePrev()">⏮</button>
+                <button class="p-btn play" id="p-play" onclick="vibeToggle()">▶</button>
+                <button class="p-btn" onclick="vibeNext()">⏭</button>
+            </div>
+
+            <div class="p-seeker">
+                <span id="p-cur">0:00</span>
+                <div class="seek-track" onclick="vibeSeek(event)">
+                    <div id="seek-fill" class="seek-fill"></div>
+                </div>
+                <span id="p-total">0:00</span>
+            </div>
+
+            <div class="p-vol">
+                🔊
+                <input type="range" min="0" max="1" step="0.01" value="1" oninput="vibeVol(this.value)">
+            </div>
+        </div>
+
+        <!-- MOBILE NAV -->
+        <nav class="mobile-nav">
+            <button class="mob-btn active" onclick="showTab('my-grid')">GRID</button>
+            <button class="mob-btn" onclick="showTab('global-feed')">PUBLIC</button>
+            <button class="mob-btn" onclick="showTab('vibe-loader')">LOAD</button>
+            <button class="mob-btn" id="mob-profile-trigger">ME</button>
+        </nav>
+    </section>
+
+    <!-- EXPLORE FEED VIEW (GUEST MODE) -->
+    <section id="explore-view" class="view">
+        <header class="explore-header">
+            <div class="vibe-logo">VIBE<span>GRID</span></div>
+            <button class="btn-outline small" onclick="exitExplore()">← BACK</button>
+        </header>
+        <div class="feed-body">
+            <div class="feed-hero">
+                <h1>PUBLIC DOMAIN GRID</h1>
+                <p>Browsing Community Frequencies</p>
+                <input type="text" id="feed-search" class="neo-input" placeholder="SEARCH PUBLIC RECORDS..."
+                    oninput="filterExplore()">
+            </div>
+            <div id="feed-grid" class="discovery-list"></div>
+        </div>
+    </section>
+
+    <!-- GUEST PLAYER VIEW -->
+    <section id="guest-view" class="view">
+        <header class="guest-header">
+            <button class="btn-outline small" onclick="closeGuest()">← EXIT GRID</button>
+            <div id="guest-owner" class="owner-pill">CyberVibe's Grid</div>
+        </header>
+
+        <div class="guest-content">
+            <div id="guest-vibe-list" class="vibe-list-full"></div>
+        </div>
+
+        <div class="guest-player glass-blur">
+            <div class="vibe-meta">
+                <img id="g-thumb" src="" alt="" class="p-thumb">
+                <div class="p-info">
+                    <div id="g-title" class="p-title">WAVE IDLE</div>
+                    <div id="g-artist" class="p-artist">SYSTEM STBY</div>
+                </div>
+            </div>
+            <div class="p-controls">
+                <button class="p-btn" onclick="guestPrev()">⏮</button>
+                <button class="p-btn play" id="g-play" onclick="guestToggle()">▶</button>
+                <button class="p-btn" onclick="guestNext()">⏭</button>
+            </div>
+            <div class="p-seeker">
+                <span id="g-cur">0:00</span>
+                <div class="seek-track" onclick="guestSeek(event)">
+                    <div id="g-fill" class="seek-fill"></div>
+                </div>
+                <span id="g-total">0:00</span>
+            </div>
+        </div>
+    </section>
+
+    <audio id="main-audio"></audio>
+    <audio id="guest-audio"></audio>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
